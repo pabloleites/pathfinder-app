@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-e2e/
+coverage/
+test-results/
+playwright-report/
+.firebase/
+*.log
+.env
+.env.*
+# Service account keys must never be committed
+*service-account*.json
+*firebase-adminsdk*.json
