@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Characters } from './components/Characters';
 import { SignIn } from './components/SignIn';
 import { StatusBar } from './components/StatusBar';
-import { rememberSession, startFirebase, type Services } from './lib/firebase';
+import { expectsSession, rememberSession, startFirebase, type Services } from './lib/firebase';
+import { isSigningOut } from './lib/session';
 import { strings } from './strings';
 
 type State =
@@ -23,8 +24,16 @@ export function App() {
     (starting ??= startFirebase()).then(
       (services) => {
         if (!active) return;
+        let hadSession = expectsSession();
         unsubscribe = onAuthStateChanged(services.auth, (user) => {
           rememberSession(user !== null);
+          if (!user && hadSession) {
+            // The session expired or was closed in another tab, which may also have removed the
+            // local data. Only a fresh start leaves sign-in and storage in a usable state.
+            if (!isSigningOut()) location.reload();
+            return;
+          }
+          hadSession = user !== null;
           setState({ status: 'ready', services, user });
         });
       },

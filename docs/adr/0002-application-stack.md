@@ -28,7 +28,7 @@ The app must be an installable PWA that works well on phones, let players and th
 
 - Offline storage and synchronization come with Firestore. Concurrent edits to the same field resolve as last write wins.
 - The daily free quota (50,000 reads and 20,000 writes) is ample for a play group, but the app stops working if it is exhausted. Anyone with a Google account can sign in, so a stranger could exhaust it on purpose. Whether to restrict sign-up depends on who the product is for.
-- Signing out removes the local copy of the data, unless changes are still waiting to be sent.
+- Signing out removes the local copy of the data, unless any user of the device has changes waiting to be sent.
 - The data layer is tied to Firebase. Access to it is kept in `src/lib`.
 - The Firebase SDK makes the initial download about 265 kB compressed; it is cached after the first visit.
 - Users need a Google account.

@@ -20,20 +20,48 @@ export async function signIn(auth: Auth): Promise<void> {
   await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver);
 }
 
+const UNSENT_KEY = 'users-with-unsent-changes';
+
+let signingOut = false;
+
+/** True in the tab running signOut, which reloads by itself once it has finished. */
+export const isSigningOut = () => signingOut;
+
+/** Records whether a user leaves unsent changes behind; returns whether anyone still has some. */
+function recordUnsent(uid: string, unsent: boolean): boolean {
+  const users = new Set(JSON.parse(localStorage.getItem(UNSENT_KEY) ?? '[]') as string[]);
+  if (unsent) users.add(uid);
+  else users.delete(uid);
+  localStorage.setItem(UNSENT_KEY, JSON.stringify([...users]));
+  return users.size > 0;
+}
+
 /**
- * Signs out and removes the characters stored on this device. Changes that could not be sent yet
- * are kept, because removing them would lose data; they are sent when their owner signs in again.
+ * Signs out and removes the characters stored on this device. Nothing is removed while any user of
+ * the device has changes that could not be sent yet, because that would lose them; they are sent
+ * when that user signs in again.
+ *
+ * The caller must prevent further changes while this runs.
  */
 export async function signOut({ auth, db }: Services): Promise<void> {
-  const synced = await Promise.race([
-    waitForPendingWrites(db).then(() => true),
-    new Promise<boolean>((resolve) => setTimeout(resolve, 3000, false)),
-  ]);
-  await firebaseSignOut(auth);
-  if (synced) {
-    await terminate(db);
-    // Fails when the app is open in another tab, which still needs the data.
-    await clearIndexedDbPersistence(db).catch(() => {});
+  const uid = auth.currentUser?.uid;
+  if (!uid || signingOut) return;
+  signingOut = true;
+  try {
+    const synced = await Promise.race([
+      waitForPendingWrites(db).then(() => true),
+      new Promise<boolean>((resolve) => setTimeout(resolve, 3000, false)),
+    ]);
+    const keepData = recordUnsent(uid, !synced);
+    await firebaseSignOut(auth);
+    if (!keepData) {
+      await terminate(db);
+      // If this fails the data stays on the device, which must not prevent signing out.
+      await clearIndexedDbPersistence(db).catch(() => {});
+    }
+  } catch (error) {
+    signingOut = false;
+    throw error;
   }
   location.reload();
 }

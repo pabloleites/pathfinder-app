@@ -9,6 +9,8 @@ export const strings = {
   signInEmulator: 'Entrar con una cuenta de prueba',
   signInError: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
   signOut: 'Salir',
+  signingOut: 'Cerrando sesión…',
+  signOutError: 'No se pudo cerrar la sesión.',
   offline: 'Sin conexión. Tus cambios se guardan en este dispositivo y se enviarán al volver la conexión.',
   characters: 'Mis personajes',
   empty: 'Todavía no tienes personajes. Crea el primero.',

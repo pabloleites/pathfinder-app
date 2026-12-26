@@ -20,6 +20,8 @@ export const usesEmulator = import.meta.env.MODE === 'emulator';
 const CONFIG_KEY = 'firebase-config';
 const SIGNED_IN_KEY = 'signed-in';
 
+export const expectsSession = () => localStorage.getItem(SIGNED_IN_KEY) !== null;
+
 /** Remembers whether to expect a session on the next start. */
 export function rememberSession(signedIn: boolean) {
   if (signedIn) localStorage.setItem(SIGNED_IN_KEY, '1');
@@ -58,7 +60,7 @@ export async function startFirebase(): Promise<Services> {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     // With a resolver, mobile browsers load Google's script before restoring the session, which
     // stalls on a weak connection. Without a session it is needed early, or popups get blocked.
-    popupRedirectResolver: localStorage.getItem(SIGNED_IN_KEY)
+    popupRedirectResolver: expectsSession()
       ? undefined
       : browserPopupRedirectResolver,
   });

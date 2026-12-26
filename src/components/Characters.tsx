@@ -14,6 +14,7 @@ import { strings } from '../strings';
 export function Characters({ services, user }: { services: Services; user: User }) {
   const [characters, setCharacters] = useState<Character[] | null>(null);
   const [name, setName] = useState('');
+  const [leaving, setLeaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +49,22 @@ export function Characters({ services, user }: { services: Services; user: User 
     });
   }
 
+  function handleSignOut() {
+    // Replaces the form at once: changes made while signing out could be lost.
+    setLeaving(true);
+    signOut(services).catch(() => {
+      setLeaving(false);
+      setError(strings.signOutError);
+    });
+  }
+
+  if (leaving) return <p className="center">{strings.signingOut}</p>;
+
   return (
     <>
       <header>
         <h1>{strings.characters}</h1>
-        <button className="secondary" onClick={() => void signOut(services)}>
+        <button className="secondary" onClick={handleSignOut}>
           {strings.signOut}
         </button>
       </header>

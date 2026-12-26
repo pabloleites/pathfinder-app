@@ -75,6 +75,48 @@ test('signing out removes the data from the device before another user signs in'
   await expect(page.getByText('Todavía no tienes personajes')).toBeVisible();
 });
 
+test('unsent changes survive another user signing in and out on the same device', async ({
+  page,
+  context,
+}) => {
+  const [ana, beto] = [`u${randomUUID()}`, `u${randomUUID()}`];
+  const start = page.getByRole('button', { name: 'Entrar con una cuenta de prueba' });
+  const leave = page.getByRole('button', { name: 'Salir' });
+  await signIn(page, ana);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await create(page, 'Sin enviar');
+  await leave.click();
+  await expect(page.getByText('Cerrando sesión…')).toBeVisible();
+  await expect(page.getByLabel('Nombre del personaje')).toHaveCount(0);
+  await expect(start).toBeVisible();
+
+  await context.setOffline(false);
+  await signIn(page, beto);
+  await expect(page.getByText('Todavía no tienes personajes')).toBeVisible();
+  await leave.click();
+  await expect(start).toBeVisible();
+
+  await signIn(page, ana);
+  await expect(page.getByRole('listitem')).toHaveText('Sin enviar');
+});
+
+test('signing out in one tab leaves the other usable', async ({ page, context }) => {
+  const user = `u${randomUUID()}`;
+  await signIn(page, user);
+  const other = await context.newPage();
+  await other.goto(`/?user=${user}`);
+  await expect(other.getByRole('heading', { name: 'Mis personajes' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page.getByRole('button', { name: 'Entrar con una cuenta de prueba' })).toBeVisible();
+  await other.getByRole('button', { name: 'Entrar con una cuenta de prueba' }).click();
+  await create(other, 'Desde la otra');
+  await expect(other.getByRole('listitem')).toHaveText('Desde la otra');
+  await other.reload();
+  await expect(other.getByRole('listitem')).toHaveText('Desde la otra');
+});
+
 test('the app opens and saves without a connection', async ({ page, context, browser }) => {
   const user = `u${randomUUID()}`;
   await signIn(page, user);
