@@ -58,7 +58,14 @@ export function Characters({ services, user }: { services: Services; user: User 
     });
   }
 
-  if (leaving) return <p className="center">{strings.signingOut}</p>;
+  if (leaving) {
+    // Focused so that screen readers announce it; the button that had the focus is gone.
+    return (
+      <main className="center" tabIndex={-1} ref={(element) => element?.focus()}>
+        <p>{strings.signingOut}</p>
+      </main>
+    );
+  }
 
   return (
     <>

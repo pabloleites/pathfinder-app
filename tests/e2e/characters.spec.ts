@@ -101,6 +101,65 @@ test('unsent changes survive another user signing in and out on the same device'
   await expect(page.getByRole('listitem')).toHaveText('Sin enviar');
 });
 
+test('unsent changes survive an expired session followed by another user', async ({
+  page,
+  context,
+  request,
+}) => {
+  const [ana, beto] = [`u${randomUUID()}`, `u${randomUUID()}`];
+  const start = page.getByRole('button', { name: 'Entrar con una cuenta de prueba' });
+  const accounts = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-pathfinder/accounts';
+  const headers = { Authorization: 'Bearer owner' };
+  const setDisabled = async (disableUser: boolean) => {
+    const found = await request.post(`${accounts}:lookup`, {
+      headers,
+      data: { email: [`${ana}@example.com`] },
+    });
+    const { localId } = (await found.json()).users[0];
+    const updated = await request.post(`${accounts}:update`, { headers, data: { localId, disableUser } });
+    expect(updated.ok()).toBe(true);
+  };
+
+  await signIn(page, ana);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await create(page, 'Sin enviar');
+  await expect(page.getByRole('listitem')).toHaveText('Sin enviar');
+  await setDisabled(true);
+  // Only the change stays unsent; the session check gets through and ends the session.
+  await context.route('http://127.0.0.1:8080/**', (route) => route.abort());
+  await context.setOffline(false);
+  await page.reload();
+  await expect(start).toBeVisible();
+  await context.unroute('http://127.0.0.1:8080/**');
+
+  await signIn(page, beto);
+  await expect(page.getByText('Todavía no tienes personajes')).toBeVisible();
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(start).toBeVisible();
+
+  await setDisabled(false);
+  await signIn(page, ana);
+  await expect(page.getByRole('listitem')).toHaveText('Sin enviar');
+});
+
+test('signing out in two tabs at once ends in both', async ({ page, context }) => {
+  const user = `u${randomUUID()}`;
+  await signIn(page, user);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const other = await context.newPage();
+  await other.goto(`/?user=${user}`);
+  await expect(other.getByRole('heading', { name: 'Mis personajes' })).toBeVisible();
+  await context.setOffline(true);
+  await create(page, 'Sin enviar');
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await other.waitForTimeout(1500);
+  await other.getByRole('button', { name: 'Salir' }).click();
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole('button', { name: 'Entrar con una cuenta de prueba' })).toBeVisible();
+  }
+});
+
 test('signing out in one tab leaves the other usable', async ({ page, context }) => {
   const user = `u${randomUUID()}`;
   await signIn(page, user);

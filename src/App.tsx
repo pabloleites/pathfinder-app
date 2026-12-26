@@ -4,7 +4,7 @@ import { Characters } from './components/Characters';
 import { SignIn } from './components/SignIn';
 import { StatusBar } from './components/StatusBar';
 import { expectsSession, rememberSession, startFirebase, type Services } from './lib/firebase';
-import { isSigningOut } from './lib/session';
+import { assumeUnsent, isSigningOut } from './lib/session';
 import { strings } from './strings';
 
 type State =
@@ -34,6 +34,7 @@ export function App() {
             return;
           }
           hadSession = user !== null;
+          if (user) assumeUnsent(user.uid);
           setState({ status: 'ready', services, user });
         });
       },
