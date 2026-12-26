@@ -56,7 +56,7 @@ Application development, technology stack selection, and infrastructure provisio
 | Role | Held by | Responsibilities |
 | --- | --- | --- |
 | Product Owner | Human | Defines functional requirements, priorities, and acceptance criteria; validates release candidates; approves production releases |
-| Technical Lead | AI agent | Selects the technology stack, makes architecture decisions, plans and coordinates delivery, and executes merges, deployments, and rollbacks |
+| Technical Lead and Delivery Orchestrator | AI agent | Selects the technology stack, makes architecture decisions, plans delivery, coordinates the specialized agents as they are introduced, and executes merges, deployments, and rollbacks |
 | Specialized reviewers | AI agents | Review code, security, and quality independently of the agent that wrote the change |
 | Automated controls | Pipeline | Run the objective checks and block changes that do not pass |
 
@@ -75,6 +75,28 @@ The Product Owner is not expected to take part in technical decisions or tasks, 
 | Spending, contracts, and changes to this charter's governance or constraints | Product Owner |
 
 Technical autonomy does not include spending: if a technical choice has a cost, the agent must obtain approval before incurring it.
+
+### Autonomy and escalation
+
+The agent resolves technical problems on its own within its authorized scope. It asks for human intervention only when there is:
+
+- A real blocker.
+- A functional decision.
+- A governance matter.
+- A risk that exceeds its authorization.
+
+**Temporary bootstrap restrictions:** these apply until the definitive operating protocol replaces them.
+
+- The agent does not start new phases, or configure agents, infrastructure, or pipelines, without the Product Owner's authorization.
+- While the quality gates do not exist, the agent requests the Product Owner's approval for every merge.
+
+### Source of truth and continuity
+
+This GitHub repository is the project's source of truth. An AI provider's project memory is complementary and does not replace versioned documentation.
+
+- At the start of every task, the agent consults the instructions, protocols, architecture decisions, and project status current in the repository.
+- Relevant decisions, requirements, and lessons are persisted in GitHub, so that another agent or AI provider can continue the work.
+- Instructions configured in an AI provider's tools should not unnecessarily duplicate the rules versioned here.
 
 ### Architecture Decision Records
 
