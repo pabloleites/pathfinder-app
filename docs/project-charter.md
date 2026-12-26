@@ -5,9 +5,9 @@
 | Project | Autonomous Software Delivery PoC |
 | Pilot product | Pathfinder character sheet PWA |
 | Phase | Bootstrap and operational validation |
-| Status | Draft, pending Product Owner approval |
+| Status | Approved by the Product Owner on 2026-12-26 |
 
-> **Implementation status:** sections 4 to 6 define how the project must work. The `develop` branch, pipeline, environments, and controls they describe do not exist yet and will be built during setup.
+> **Implementation status:** sections 4 to 6 define how the project must work. The permanent branches exist, but the pipeline, environments, and controls do not, and will be built during setup.
 
 ## 1. Purpose
 
@@ -108,7 +108,7 @@ The project uses a simplified variant of GitFlow. The rationale is recorded in [
 - The agent may merge into `develop` autonomously once the quality gates pass.
 - Every promotion to `main`, including a hotfix, requires explicit Product Owner approval.
 
-**Bootstrap exception:** `develop` does not exist yet, so the Product Owner accepted, as a one-time exception, that the first pull request goes directly from `chore/bootstrap-validation` to `main`. Once it is merged, `develop` will be created from `main` and the standard flow will apply.
+**Bootstrap exception:** because `develop` did not exist yet, the Product Owner accepted, as a one-time exception, that the first pull request went directly from `chore/bootstrap-validation` to `main`. `develop` was then created from `main`, and the standard flow now applies.
 
 ## 5. Release management
 
@@ -217,7 +217,7 @@ The log records limitations, failures, and human interventions as well as succes
 - [x] The README and this charter are available on a dedicated branch.
 - [x] A pull request to `main` has been opened without being merged.
 - [x] Limitations and required human interventions have been reported.
-- [ ] The Product Owner has approved the bootstrap pull request.
+- [x] The Product Owner has approved the bootstrap pull request.
 
 ### Overall PoC
 
