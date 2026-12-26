@@ -51,6 +51,7 @@ The approval was given in the agent's working session, not on GitHub. GitHub sho
 
 - **Requirement:** the Product Owner reports that ADR 0001 was explicitly requested in the "Expected deliverables" section of the prompt for refining the project charter.
 - **Discrepancy:** the message the agent received contained no such section and did not name the file. It did require architecture decisions to be documented in ADRs. The cause of the difference has not been determined; the text may have been lost before it reached the agent.
+- **Update, 2026-12-26:** the Product Owner confirmed that the original prompt, as prepared, included the "Expected deliverables" section and the file name. It cannot be confirmed that the message reached the agent complete, so the cause remains undetermined.
 - **Detection:** the first review of the refined documents did not detect the omission, and the agent's report did not mention the ADR. The Product Owner noticed it.
 - **Containment:** the conditional authorization led to the omission being confirmed and corrected before the merge.
 - **Authorization limits:** the Product Owner confirmed that the agent respected them. It did not merge `6e255dd`, and requested approval of the new commit.
@@ -87,5 +88,51 @@ The Product Owner requires the protocol to include:
 
 - A traceability matrix linking requirements, acceptance criteria, and deliverables.
 - A systematic completeness check.
+- Explicit identification of the requirements and deliverables received, before starting each task. Added on 2026-12-26, after the first two.
 
-Neither has been implemented yet.
+None has been implemented yet.
+
+## Run 2: Bootstrap closure
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-12-26 (UTC) |
+| Objective | Record the closing findings and the Product Owner's governance decisions. Documentation only |
+| Starting point | [Pull request #2](https://github.com/pabloleites/pathfinder-app/pull/2), merged into `develop` at 14:42 UTC as `e28083e`, with content identical to its last commit, `0c79a94` |
+| Status | Awaiting the Product Owner's review |
+
+### Governance decisions
+
+The Product Owner approved the configuration of the Claude project used to run the experiment, with additions to its instructions. The approval was given in the project chat, not on GitHub.
+
+| Decision | Recorded in |
+| --- | --- |
+| The Technical Lead also acts as Delivery Orchestrator and coordinates the specialized agents to be introduced later | [Roles](project-charter.md#roles) |
+| The repository is the source of truth; Claude's project memory is complementary | [Source of truth and continuity](project-charter.md#source-of-truth-and-continuity) |
+| Every task starts by consulting the current state of the repository | [Source of truth and continuity](project-charter.md#source-of-truth-and-continuity) |
+| Relevant decisions, requirements, and lessons are persisted in GitHub so that another agent or provider can continue | [Source of truth and continuity](project-charter.md#source-of-truth-and-continuity) |
+| Project instructions do not unnecessarily duplicate the rules versioned in the repository | [Source of truth and continuity](project-charter.md#source-of-truth-and-continuity) |
+| The agent resolves technical problems autonomously and escalates only in defined cases | [Autonomy and escalation](project-charter.md#autonomy-and-escalation) |
+| The restriction on starting phases and configuring agents, infrastructure, or pipelines is temporary | [Autonomy and escalation](project-charter.md#autonomy-and-escalation) |
+| Every merge needs the Product Owner's approval while the quality gates do not exist | [Autonomy and escalation](project-charter.md#autonomy-and-escalation) |
+| The Claude project is named "Pathfinder Autonomous Delivery", includes only this repository, and has no scheduled tasks | This entry |
+| No new development tasks start yet | This entry |
+
+The project uses the Default environment, which runs in Anthropic's cloud and does not depend on the Product Owner's computer. Its network access is restricted, so some external services, such as hosting, may need to be allowed later.
+
+### Limitation: temporary branches could not be deleted
+
+- **Observed:** the bootstrap session reported that its attempt to delete `chore/bootstrap-validation` and `chore/record-bootstrap-results` was rejected with a 403 error. The cause has not been confirmed, and the attempt was not repeated in this run.
+- **State:** when this entry was written, both branches still existed. Neither had commits missing from `develop`.
+- **Consequence:** the Product Owner must delete them manually, which counts as a technical intervention.
+
+### Human interventions
+
+| Type | Intervention | Status |
+| --- | --- | --- |
+| Governance | Approved the project configuration and made the decisions above | Done |
+| Governance | Added a requirement for the [future operating protocol](#requirements-for-the-future-operating-protocol) and clarified the [missing deliverable](#missing-deliverable) finding | Done |
+| Governance | Authorized this documentation-only closing pull request, without authorizing its merge or a new phase | Done |
+| Technical | Delete the two temporary branches, because the agent's attempt was rejected | Pending |
+
+Elapsed time and human time were not measured.
