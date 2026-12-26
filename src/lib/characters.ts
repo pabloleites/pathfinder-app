@@ -25,16 +25,21 @@ export function sortByName(characters: Character[]): Character[] {
   return [...characters].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 }
 
+/** `confirmed` is false while the list comes only from this device and may be incomplete. */
 export function watchCharacters(
   db: Firestore,
   ownerId: string,
-  onChange: (characters: Character[]) => void,
+  onChange: (characters: Character[], confirmed: boolean) => void,
   onError: (error: Error) => void,
 ): () => void {
   return onSnapshot(
     query(collection(db, 'characters'), where('ownerId', '==', ownerId)),
+    { includeMetadataChanges: true },
     (snapshot) =>
-      onChange(sortByName(snapshot.docs.map((d) => ({ id: d.id, name: String(d.get('name')) })))),
+      onChange(
+        sortByName(snapshot.docs.map((d) => ({ id: d.id, name: String(d.get('name')) }))),
+        !snapshot.metadata.fromCache,
+      ),
     onError,
   );
 }

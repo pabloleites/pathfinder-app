@@ -187,6 +187,7 @@ If any condition is not met, or cannot be verified, the agent must obtain the Pr
 | Security scanning | CodeQL, `npm audit`, and gitleaks in CI | Implemented |
 | Independent review | [Code](../.claude/agents/code-reviewer.md) and [security](../.claude/agents/security-reviewer.md) review agents, separate from the author, before each merge | Followed by the agent; not enforced by GitHub |
 | Deployment only after the gates | Staging receives the exact build that passed CI on `develop` | Implemented; pending the staging project |
+| Protection of deployment keys | The staging key is readable by any workflow in this repository; restricting it needs a protected environment and branch protection | Not configured |
 | Mandatory pull requests, direct pushes blocked | Branch protection on `main` and `develop` | Not configured |
 | Production approval the agent cannot bypass | Depends on separate identities, below | Not configured; there is no production environment |
 

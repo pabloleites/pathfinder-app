@@ -81,7 +81,9 @@ describe('characters', () => {
     const ref = doc(db('owner'), 'characters/new');
     await assertFails(setDoc(ref, character('owner', { name: '' })));
     await assertFails(setDoc(ref, character('owner', { name: 'a'.repeat(81) })));
+    await assertFails(setDoc(ref, character('owner', { name: '   ' })));
     await assertFails(setDoc(ref, character('owner', { name: 7 })));
+    await assertFails(setDoc(ref, character('owner', { createdAt: new Date(0) })));
     await assertFails(setDoc(ref, character('owner', { admin: true })));
     await assertFails(setDoc(ref, character('owner', { updatedAt: new Date(0) })));
   });

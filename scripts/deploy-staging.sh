@@ -16,7 +16,8 @@ project="$(jq -r .project_id "$key_file")"
 firebase() { npx --no-install firebase "$@" --project "$project" --non-interactive; }
 
 # Hosting only serves /__/firebase/init.json when the project has a web app.
-if [[ "$(firebase apps:list WEB --json | jq '.result | length')" == "0" ]]; then
+apps="$(firebase apps:list WEB --json)"
+if jq -e '.result | length == 0' <<< "$apps" > /dev/null; then
   firebase apps:create WEB hojas
 fi
 

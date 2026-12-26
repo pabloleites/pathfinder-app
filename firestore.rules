@@ -13,7 +13,7 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['ownerId', 'name', 'createdAt', 'updatedAt'])
           && d.keys().hasAll(['ownerId', 'name', 'createdAt', 'updatedAt'])
-          && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && d.name is string && d.name.trim().size() > 0 && d.name.size() <= 80
           && d.createdAt is timestamp
           && d.updatedAt == request.time;
       }
@@ -22,6 +22,7 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
         && validCharacter();
 
       allow update: if signedIn()

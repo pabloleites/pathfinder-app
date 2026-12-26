@@ -1,4 +1,4 @@
-import { signOut, type User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import {
   MAX_NAME_LENGTH,
@@ -8,41 +8,63 @@ import {
   type Character,
 } from '../lib/characters';
 import type { Services } from '../lib/firebase';
+import { signOut } from '../lib/session';
 import { strings } from '../strings';
 
 export function Characters({ services, user }: { services: Services; user: User }) {
   const [characters, setCharacters] = useState<Character[] | null>(null);
   const [name, setName] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(
     () =>
-      watchCharacters(services.db, user.uid, setCharacters, () => setError(strings.loadError)),
+      watchCharacters(
+        services.db,
+        user.uid,
+        (list, isConfirmed) => {
+          setCharacters(list);
+          setConfirmed(isConfirmed);
+        },
+        () => setLoadFailed(true),
+      ),
     [services.db, user.uid],
   );
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     const valid = normalizeName(name);
-    if (!valid) return;
+    if (!valid) {
+      setError(strings.nameRequired);
+      return;
+    }
     setError(null);
     setName('');
     // Not awaited: the local cache shows the character at once, even while offline.
-    createCharacter(services.db, user.uid, valid).catch(() => setError(strings.saveError));
+    createCharacter(services.db, user.uid, valid).catch(() => {
+      setError(strings.saveError);
+      setName((current) => current || valid);
+    });
   }
 
   return (
     <>
       <header>
         <h1>{strings.characters}</h1>
-        <button className="secondary" onClick={() => void signOut(services.auth)}>
+        <button className="secondary" onClick={() => void signOut(services)}>
           {strings.signOut}
         </button>
       </header>
       <main>
-        {error && <p role="alert">{error}</p>}
-        {!characters && !error && <p>{strings.loading}</p>}
-        {characters?.length === 0 && <p>{strings.empty}</p>}
+        {loadFailed && (
+          <p role="alert">
+            {strings.loadError}{' '}
+            <button onClick={() => location.reload()}>{strings.retry}</button>
+          </p>
+        )}
+        {!characters && !loadFailed && <p>{strings.loading}</p>}
+        {characters?.length === 0 && <p>{confirmed ? strings.empty : strings.notSynced}</p>}
         {characters && characters.length > 0 && (
           <ul className="cards">
             {characters.map((character) => (
@@ -60,6 +82,7 @@ export function Characters({ services, user }: { services: Services; user: User 
             required
             onChange={(event) => setName(event.target.value)}
           />
+          {error && <p role="alert">{error}</p>}
           <button>{strings.create}</button>
         </form>
       </main>

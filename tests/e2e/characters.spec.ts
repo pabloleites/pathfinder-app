@@ -38,6 +38,43 @@ test('characters are private to their owner', async ({ page, browser }) => {
   await other.close();
 });
 
+test('signing out removes the data from the device before another user signs in', async ({ page }) => {
+  await signIn(page, `u${randomUUID()}`);
+  await create(page, 'Secreto');
+  await expect(page.getByRole('listitem')).toHaveText('Secreto');
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page.getByRole('button', { name: 'Entrar con una cuenta de prueba' })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const databases = await indexedDB.databases();
+        const name = databases.find((d) => d.name?.startsWith('firestore/'))?.name;
+        if (!name) return 0;
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open(name);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        const stores = [...db.objectStoreNames].filter((s) => s.startsWith('remoteDocuments'));
+        const counts = await Promise.all(
+          stores.map(
+            (store) =>
+              new Promise<number>((resolve) => {
+                const request = db.transaction(store).objectStore(store).count();
+                request.onsuccess = () => resolve(request.result);
+              }),
+          ),
+        );
+        db.close();
+        return counts.reduce((a, b) => a + b, 0);
+      }),
+    )
+    .toBe(0);
+
+  await signIn(page, `u${randomUUID()}`);
+  await expect(page.getByText('Todavía no tienes personajes')).toBeVisible();
+});
+
 test('the app opens and saves without a connection', async ({ page, context, browser }) => {
   const user = `u${randomUUID()}`;
   await signIn(page, user);

@@ -12,6 +12,8 @@ export const strings = {
   offline: 'Sin conexión. Tus cambios se guardan en este dispositivo y se enviarán al volver la conexión.',
   characters: 'Mis personajes',
   empty: 'Todavía no tienes personajes. Crea el primero.',
+  notSynced: 'Aún no se han podido consultar tus personajes. Aparecerán al recuperar la conexión.',
+  nameRequired: 'Escribe un nombre.',
   newCharacter: 'Nombre del personaje',
   create: 'Crear',
   loadError: 'No se pudieron cargar tus personajes.',

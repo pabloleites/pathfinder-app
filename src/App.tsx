@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Characters } from './components/Characters';
 import { SignIn } from './components/SignIn';
 import { StatusBar } from './components/StatusBar';
-import { startFirebase, type Services } from './lib/firebase';
+import { rememberSession, startFirebase, type Services } from './lib/firebase';
 import { strings } from './strings';
 
 type State =
@@ -23,9 +23,10 @@ export function App() {
     (starting ??= startFirebase()).then(
       (services) => {
         if (!active) return;
-        unsubscribe = onAuthStateChanged(services.auth, (user) =>
-          setState({ status: 'ready', services, user }),
-        );
+        unsubscribe = onAuthStateChanged(services.auth, (user) => {
+          rememberSession(user !== null);
+          setState({ status: 'ready', services, user });
+        });
       },
       () => active && setState({ status: 'error' }),
     );
