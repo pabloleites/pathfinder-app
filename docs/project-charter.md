@@ -70,14 +70,15 @@ The Product Owner is not expected to take part in technical decisions or tasks, 
 | Technology stack and architecture | Technical Lead, recorded in an ADR |
 | Merge to `develop` | Technical Lead, once the quality gates pass |
 | Merge to `main` and production deployment | Product Owner approves explicitly; the agent executes |
-| Rollback to a previously approved version | Technical Lead, reported to the Product Owner |
+| Rollback that meets the [autonomous rollback conditions](#autonomous-rollback) | Technical Lead, recorded and reported to the Product Owner |
+| Any other rollback | Product Owner approves explicitly; the agent executes |
 | Spending, contracts, and changes to this charter's governance or constraints | Product Owner |
 
 Technical autonomy does not include spending: if a technical choice has a cost, the agent must obtain approval before incurring it.
 
 ### Architecture Decision Records
 
-Significant technical decisions are recorded in ADRs under `docs/adr/`. Each ADR states the context, the options considered, the decision, its rationale, and its consequences. Superseded ADRs are kept and linked to their replacement.
+Significant technical and process decisions are recorded in ADRs under [`docs/adr/`](adr/). Each ADR states the context, the options considered, the decision, its rationale, and its consequences. Superseded ADRs are kept and linked to their replacement.
 
 ### Classifying human interventions
 
@@ -91,7 +92,7 @@ Every intervention is recorded in the [experiment log](experiment-log.md) with i
 
 ## 4. Branching strategy
 
-The project uses a simplified variant of GitFlow.
+The project uses a simplified variant of GitFlow. The rationale is recorded in [ADR 0001](adr/0001-branching-strategy.md).
 
 | Branch | Lifetime | Purpose | Starts from | Merges into |
 | --- | --- | --- | --- | --- |
@@ -107,7 +108,7 @@ The project uses a simplified variant of GitFlow.
 - The agent may merge into `develop` autonomously once the quality gates pass.
 - Every promotion to `main`, including a hotfix, requires explicit Product Owner approval.
 
-**Bootstrap exception:** `develop` does not exist yet, so the first pull request goes directly from `chore/bootstrap-validation` to `main`. Once it is merged, `develop` will be created from `main` and the standard flow will apply.
+**Bootstrap exception:** `develop` does not exist yet, so the Product Owner accepted, as a one-time exception, that the first pull request goes directly from `chore/bootstrap-validation` to `main`. Once it is merged, `develop` will be created from `main` and the standard flow will apply.
 
 ## 5. Release management
 
@@ -129,7 +130,7 @@ The Product Owner must be able to open the release candidate from a mobile devic
 4. **Approve.** The Product Owner explicitly approves one candidate. The approval records its version and commit.
 5. **Promote.** The agent promotes that candidate to `main` and production, and publishes a GitHub Release.
 6. **Verify.** The agent runs post-deployment checks and records the result.
-7. **Roll back if needed.** If verification fails, the agent restores the last approved version and reports it.
+7. **Roll back if needed.** If verification fails, the agent restores a previously approved version under the [autonomous rollback conditions](#autonomous-rollback), or requests approval if they are not met.
 
 ### Promotion rules
 
@@ -138,6 +139,17 @@ The Product Owner must be able to open the release candidate from a mobile devic
 - The content of `main` after the merge must match the approved commit. The merge method that guarantees this will be chosen during setup.
 - Hotfixes follow the same candidate and approval steps.
 - Rollback must be tested before it is relied on, including its effect on stored data.
+
+### Autonomous rollback
+
+The agent may roll back without prior approval only if all of these conditions are met:
+
+- The target is a version previously approved by the Product Owner.
+- It causes no data loss.
+- It requires no destructive migration.
+- It introduces no additional security risk, such as restoring a known vulnerability.
+
+If any condition is not met, or cannot be verified, the agent must obtain the Product Owner's explicit approval first. Every rollback is recorded in the repository and reported to the Product Owner, including its cause, the versions involved, and the result.
 
 ### Process standards
 
@@ -172,7 +184,7 @@ The agent currently acts on GitHub through the Product Owner's account. As a res
 - An approval recorded on GitHub does not prove that a human approved a production release.
 - GitHub does not let authors approve their own pull requests, so the Product Owner cannot formally approve those opened by the agent.
 
-**Required outcome:** the agent operates under its own identity with the minimum permissions it needs, and cannot issue or simulate the Product Owner's approval. This must be resolved before the first production release. The solution will be decided during setup and recorded in an ADR.
+**Required outcome:** the agent operates under its own identity with the minimum permissions it needs, and cannot issue or simulate the Product Owner's approval. This must be resolved before the first production deployment. The solution will be decided during setup and recorded in an ADR.
 
 ## 7. Constraints
 
@@ -230,10 +242,11 @@ The PoC succeeds if it produces enough evidence to decide whether, and under wha
 
 | Risk | Mitigation |
 | --- | --- |
-| An agent approves its own production release | Separate identities before the first production release |
+| An agent approves its own production release | Separate identities before the first production deployment |
 | Agents produce plausible but incorrect work | Independent review agents, automated checks, and functional validation |
 | Review agents share the author's blind spots | Objective automated controls and tracking of defects that escape review |
 | Unvalidated changes reach production | Approval tied to a specific version and commit |
+| A rollback loses data or restores a vulnerability | Autonomous rollback limited to the conditions in section 5 |
 | A user accesses or edits another user's sheets without permission | Defined permission rules and automated tests that cover them |
 | Sensitive data is exposed in a public repository | Secret scanning and review before publishing |
 | Game content is used without meeting its licence terms | Licensing review before adding content |
@@ -245,4 +258,4 @@ The PoC succeeds if it produces enough evidence to decide whether, and under wha
 | Product | The decisions listed as pending in section 2 | Product Owner | Product Discovery |
 | Measurement | Which numeric targets and time limit apply to the PoC? | Product Owner, with a Technical Lead proposal | Before development |
 | Licensing | Under which licence, if any, will this repository be published? | Product Owner | Before inviting reuse or contributions |
-| Identity | How will the agent's identity be separated from the Product Owner's? | Technical Lead; the Product Owner may need to grant access | Before the first production release |
+| Identity | How will the agent's identity be separated from the Product Owner's? | Technical Lead; the Product Owner may need to grant access | Before the first production deployment |

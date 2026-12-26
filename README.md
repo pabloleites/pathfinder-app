@@ -39,9 +39,10 @@ The full process, including branching, releases, and gates, is defined in the [p
 | --- | --- |
 | Purpose, scope, roles, and delivery process | [Project charter](docs/project-charter.md) |
 | What happened in each run, including limitations and human interventions | [Experiment log](docs/experiment-log.md) |
+| Why significant decisions were made | [Architecture Decision Records](docs/adr/) |
 | Individual changes and their review | [Pull requests](https://github.com/pabloleites/pathfinder-app/pulls?q=is%3Apr) |
 
-Architecture Decision Records (ADRs), GitHub Issues, and GitHub Releases will join this trail as the project produces them.
+GitHub Issues and GitHub Releases will join this trail as the project produces them.
 
 ## Contributing
 
