@@ -99,7 +99,7 @@ None has been implemented yet.
 | Date | 2026-12-26 (UTC) |
 | Objective | Record the closing findings and the Product Owner's governance decisions. Documentation only |
 | Starting point | [Pull request #2](https://github.com/pabloleites/pathfinder-app/pull/2), merged into `develop` at 14:42 UTC as `e28083e`, with content identical to its last commit, `0c79a94` |
-| Status | Awaiting the Product Owner's review |
+| Status | Completed: approved by the Product Owner and merged as `869bf40` |
 
 ### Governance decisions
 
@@ -136,3 +136,24 @@ The project uses the Default environment, which runs in Anthropic's cloud and do
 | Technical | Delete the two temporary branches, because the agent's attempt was rejected | Pending |
 
 Elapsed time and human time were not measured.
+
+## Run 3: MVP delivery
+
+| Field | Value |
+| --- | --- |
+| Date | Started 2026-12-26 (UTC) |
+| Objective | A first functional version in staging, usable from the Product Owner's phone |
+| Status | In progress |
+
+### Human interventions
+
+| Type | Intervention | Status |
+| --- | --- | --- |
+| Governance | Closed the bootstrap and replaced its restrictions with the [current operating model](project-charter.md#autonomy-and-escalation): too much effort had gone into documents and approvals without producing software | Done |
+| Technical | Create the free Firebase staging project and store its deployment key, because the agent has no Google Cloud account | Requested |
+
+### Limitations found
+
+- The agent's GitHub access cannot read or change branch protection, environments, or Actions settings, so those controls need another route.
+- The work environment requires `claude/*` branch names, so this run does not follow the agreed branch prefixes.
+- Google's sign-in window cannot be tested against the emulators; tests use emulator credentials, and the real flow must be checked in staging.

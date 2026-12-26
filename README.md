@@ -4,7 +4,26 @@ A public case study in **Autonomous Software Delivery**: AI agents build and ope
 
 The pilot product is a Progressive Web App (PWA) for managing Pathfinder character sheets.
 
-> **Status: bootstrap.** This repository contains documentation only. There is no application to install or run, and the technology stack has not been selected. The delivery process described here is the target; its pipeline, environments, and controls have not been implemented yet.
+> **Status: building the MVP.** Today the app lets a user sign in with Google and create characters, privately and even offline. The character sheet itself is being defined with the Product Owner. Nothing is deployed yet.
+
+## Development
+
+Requires Node.js 24 and Java 25 (for the Firebase emulators).
+
+```sh
+npm ci
+npm run emulators   # in one terminal
+npm run dev         # in another
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run test:rules` | Data access rules, against the Firestore emulator |
+| `npm run test:e2e` | End-to-end tests; run `npx playwright install chromium` first |
+| `npm run lint`, `npm run build` | Static checks and production build |
+
+The stack is React, TypeScript, and Vite on Firebase. See [ADR 0002](docs/adr/0002-application-stack.md) for the reasons.
 
 ## Objectives
 
@@ -13,7 +32,7 @@ The pilot product is a Progressive Web App (PWA) for managing Pathfinder charact
 - Let players and the Dungeon Master (Pathfinder's Game Master) access and edit the relevant character sheets, according to their permissions.
 - Provide an app that works well on mobile devices and can be installed as a PWA.
 
-Real-time synchronization and offline operation are still to be defined. All other functional decisions, including the supported Pathfinder edition, will be made during Product Discovery.
+Offline requirements are still to be confirmed. All other functional decisions, including the supported Pathfinder edition, will be made during Product Discovery.
 
 ### Experimental objectives
 

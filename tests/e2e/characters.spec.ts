@@ -1,0 +1,69 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+async function signIn(page: Page, user: string) {
+  await page.goto(`/?user=${user}`);
+  await page.getByRole('button', { name: 'Entrar con una cuenta de prueba' }).click();
+  await expect(page.getByRole('heading', { name: 'Mis personajes' })).toBeVisible();
+}
+
+async function create(page: Page, name: string) {
+  await page.getByLabel('Nombre del personaje').fill(name);
+  await page.getByRole('button', { name: 'Crear' }).click();
+}
+
+test('a user creates a character and finds it on another device', async ({ page, browser }) => {
+  const user = `u${randomUUID()}`;
+  await signIn(page, user);
+  await expect(page.getByText('Todavía no tienes personajes')).toBeVisible();
+  await create(page, 'Ana la Roja');
+  await expect(page.getByRole('listitem')).toHaveText('Ana la Roja');
+
+  const second = await browser.newPage();
+  await signIn(second, user);
+  await expect(second.getByRole('listitem')).toHaveText('Ana la Roja');
+  await second.close();
+});
+
+test('characters are private to their owner', async ({ page, browser }) => {
+  await signIn(page, `u${randomUUID()}`);
+  await create(page, 'Secreto');
+  await expect(page.getByRole('listitem')).toHaveText('Secreto');
+
+  const other = await browser.newPage();
+  await signIn(other, `u${randomUUID()}`);
+  await expect(other.getByText('Todavía no tienes personajes')).toBeVisible();
+  await expect(other.getByText('Secreto')).toHaveCount(0);
+  await other.close();
+});
+
+test('the app opens and saves without a connection', async ({ page, context, browser }) => {
+  const user = `u${randomUUID()}`;
+  await signIn(page, user);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('Sin conexión.')).toBeVisible();
+  await create(page, 'Sin red');
+  await expect(page.getByRole('listitem')).toHaveText('Sin red');
+  await page.reload();
+  await expect(page.getByRole('listitem')).toHaveText('Sin red');
+
+  await context.setOffline(false);
+  const second = await browser.newPage();
+  await signIn(second, user);
+  await expect(second.getByRole('listitem')).toHaveText('Sin red', { timeout: 20_000 });
+  await second.close();
+});
+
+test('screens have no detectable accessibility violations', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hojas de personaje' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await signIn(page, `u${randomUUID()}`);
+  await create(page, 'Ana');
+  await expect(page.getByRole('listitem')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

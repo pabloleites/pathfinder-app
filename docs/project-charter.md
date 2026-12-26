@@ -4,10 +4,10 @@
 | --- | --- |
 | Project | Autonomous Software Delivery PoC |
 | Pilot product | Pathfinder character sheet PWA |
-| Phase | Bootstrap and operational validation |
-| Status | Approved by the Product Owner on 2026-12-26 |
+| Phase | MVP delivery; bootstrap closed on 2026-12-26 |
+| Status | Operating model set by the Product Owner on 2026-12-26 |
 
-> **Implementation status:** sections 4 to 6 define how the project must work. The permanent branches exist, but the pipeline, environments, and controls do not, and will be built during setup.
+> **Current milestone:** a first functional version of the character sheet app, deployed to staging and usable from the Product Owner's phone.
 
 ## 1. Purpose
 
@@ -21,7 +21,7 @@ The project has three objectives:
 2. Gather evidence about the capabilities and limits of autonomous delivery.
 3. Make this public repository a professional case study on Autonomous Software Delivery.
 
-The experiment takes priority over the product: an incomplete product with clear evidence is more useful than a complete product that teaches us nothing about autonomous delivery.
+Progress is measured by working software delivered, not by documents, tasks, or pull requests. Solutions and processes must be simple and proportional to the size of the product.
 
 ## 2. Product scope
 
@@ -44,10 +44,6 @@ All other functional decisions, including:
 - The detailed permissions of players and the Dungeon Master.
 - Interface languages.
 - Functional exclusions.
-
-### Out of scope for the bootstrap phase
-
-Application development, technology stack selection, and infrastructure provisioning.
 
 ## 3. Governance and autonomy
 
@@ -78,24 +74,23 @@ Technical autonomy does not include spending: if a technical choice has a cost, 
 
 ### Autonomy and escalation
 
-The agent resolves technical problems on its own within its authorized scope. It asks for human intervention only when there is:
+Within an authorized objective, the agent plans, builds, reviews, tests, integrates into `develop`, and deploys to non-production environments without asking for permission. It keeps working until the objective is met; progress reports are informative, not approval points.
 
-- A real blocker.
-- A functional decision.
-- A governance matter.
-- A risk that exceeds its authorization.
+It turns to the Product Owner only for:
 
-**Temporary bootstrap restrictions:** these apply until the definitive operating protocol replaces them.
-
-- The agent does not start new phases, or configure agents, infrastructure, or pipelines, without the Product Owner's authorization.
-- While the quality gates do not exist, the agent requests the Product Owner's approval for every merge.
+- Relevant functional requirements or product decisions.
+- Spending, or new sensitive access.
+- A technical blocker it cannot resolve.
+- Significant risk, data loss, or destructive actions.
+- Validating a release candidate.
+- Approving a specific version for production.
 
 ### Source of truth and continuity
 
 This GitHub repository is the project's source of truth. An AI provider's project memory is complementary and does not replace versioned documentation.
 
 - At the start of every task, the agent consults the instructions, protocols, architecture decisions, and project status current in the repository.
-- Relevant decisions, requirements, and lessons are persisted in GitHub, so that another agent or AI provider can continue the work.
+- Relevant decisions, requirements, limitations, and lessons are persisted in GitHub as part of the development change they belong to, never in pull requests or reports that exist only for administration.
 - Instructions configured in an AI provider's tools should not unnecessarily duplicate the rules versioned here.
 
 ### Architecture Decision Records
@@ -185,18 +180,15 @@ If any condition is not met, or cannot be verified, the agent must obtain the Pr
 
 ## 6. Quality and security gates
 
-These are **future pipeline requirements. None is currently implemented or enforced.**
-
-| Requirement | Expected outcome |
-| --- | --- |
-| Mandatory pull requests | No change reaches `main` or `develop` any other way |
-| Direct pushes blocked | GitHub rejects direct pushes to `main` and `develop` |
-| Automated tests | Failing tests block the merge |
-| Code review | A specialized agent other than the author reviews each change |
-| Security scanning | Code, dependencies, and secrets are scanned; blocking findings stop the merge |
-| End-to-end validation | Critical user workflows are checked in a deployed environment |
-| Protection of credentials and private information | Secrets stay out of the repository, logs, and artifacts; exposure is detected and blocked |
-| Traceability of decisions and approvals | Each release links its requirements, changes, checks, and human approval |
+| Requirement | How it is met | Status |
+| --- | --- | --- |
+| Automated tests | Lint, types, unit tests, and security rules tests in [CI](../.github/workflows/ci.yml) | Implemented |
+| End-to-end validation | Playwright on a mobile profile against the Firebase emulators, including offline use and accessibility | Implemented; not yet run against a deployed environment |
+| Security scanning | CodeQL, `npm audit`, and gitleaks in CI | Implemented |
+| Independent review | [Code](../.claude/agents/code-reviewer.md) and [security](../.claude/agents/security-reviewer.md) review agents, separate from the author, before each merge | Followed by the agent; not enforced by GitHub |
+| Deployment only after the gates | Staging receives the exact build that passed CI on `develop` | Implemented; pending the staging project |
+| Mandatory pull requests, direct pushes blocked | Branch protection on `main` and `develop` | Not configured |
+| Production approval the agent cannot bypass | Depends on separate identities, below | Not configured; there is no production environment |
 
 ### Open issue: separating agent and Product Owner identities
 
@@ -232,14 +224,6 @@ The repository must explain both the product and the process that built it.
 The log records limitations, failures, and human interventions as well as successes. It must not contain private information.
 
 ## 9. Success criteria
-
-### Bootstrap phase
-
-- [x] The repository state has been inspected and reported.
-- [x] The README and this charter are available on a dedicated branch.
-- [x] A pull request to `main` has been opened without being merged.
-- [x] Limitations and required human interventions have been reported.
-- [x] The Product Owner has approved the bootstrap pull request.
 
 ### Overall PoC
 
