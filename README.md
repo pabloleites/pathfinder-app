@@ -1,44 +1,47 @@
 # pathfinder-app
 
-A proof of concept (PoC) in **Autonomous Software Delivery**, using a Progressive Web App (PWA) for managing Pathfinder character sheets as its pilot product.
+A public case study in **Autonomous Software Delivery**: AI agents build and operate a real product while a human Product Owner decides what it should do and what reaches production.
 
-> **Status: bootstrap.** This repository contains documentation only. There is no application to install or run yet, and the technology stack has not been selected.
+The pilot product is a Progressive Web App (PWA) for managing Pathfinder character sheets.
 
-## Why this project exists
+> **Status: bootstrap.** This repository contains documentation only. There is no application to install or run, and the technology stack has not been selected. The delivery process described here is the target; its pipeline, environments, and controls have not been implemented yet.
 
-The project has two kinds of goals. The product gives the experiment something real to build; the experiment is the main reason the project exists.
+## Objectives
 
 ### Functional objectives
 
-The pilot product should let a player:
+- Let players and the Dungeon Master (Pathfinder's Game Master) access and edit the relevant character sheets, according to their permissions.
+- Provide an app that works well on mobile devices and can be installed as a PWA.
 
-- Create, view, edit, and delete Pathfinder character sheets.
-- Track the information that changes during play, such as hit points, conditions, and inventory.
-- Use the app comfortably on both mobile and desktop, and install it as a PWA.
-- Consult and update characters with limited or no connectivity.
-
-These objectives are preliminary. The supported Pathfinder edition and the detailed requirements are still to be decided.
+Real-time synchronization and offline operation are still to be defined. All other functional decisions, including the supported Pathfinder edition, will be made during Product Discovery.
 
 ### Experimental objectives
 
-The PoC should help answer these questions:
-
-- How much of the delivery lifecycle (planning, implementation, testing, review, documentation, and release) can an AI agent carry out autonomously?
-- Where is human intervention truly required, and why?
-- Is the resulting work correct, maintainable, and easy to review?
-- Can every change be traced from the request to the delivered result?
-- Which guardrails let the agent work independently without losing human control?
+- Measure how much of the delivery lifecycle AI agents can carry out autonomously, from technical design to production operation.
+- Identify where human intervention is needed, separating functional interventions from technical ones.
+- Test whether specialized review agents and automated controls can assure code quality and security.
+- Keep every release traceable from requirement to human approval and deployment.
+- Make this repository a professional case study that shows how the product was built, including failures and limitations.
 
 ## How work is delivered
 
-1. A human sets the objective and constraints.
-2. The AI agent works on a dedicated branch and reviews its own changes.
-3. The agent opens a pull request that states what was done, what was verified, and what remains open.
-4. A human reviews the pull request and decides whether to merge it. The agent does not merge to `main`.
+1. The Product Owner defines requirements, priorities, and acceptance criteria.
+2. The AI Technical Lead makes the technical decisions and records their rationale.
+3. Work happens on short-lived branches and is integrated into `develop` through pull requests, autonomously, once the quality gates pass.
+4. The Product Owner validates a specific release candidate from a mobile-accessible URL. Agents act on the feedback and produce a new candidate when needed.
+5. After the Product Owner's explicit approval, the agent promotes exactly that version to `main` and production, then verifies the deployment.
 
-## Documentation
+The full process, including branching, releases, and gates, is defined in the [project charter](docs/project-charter.md).
 
-- [Project charter](docs/project-charter.md): purpose, preliminary scope, roles, constraints, and success criteria.
+## Following the experiment
+
+| To understand | See |
+| --- | --- |
+| Purpose, scope, roles, and delivery process | [Project charter](docs/project-charter.md) |
+| What happened in each run, including limitations and human interventions | [Experiment log](docs/experiment-log.md) |
+| Individual changes and their review | [Pull requests](https://github.com/pabloleites/pathfinder-app/pulls?q=is%3Apr) |
+
+Architecture Decision Records (ADRs), GitHub Issues, and GitHub Releases will join this trail as the project produces them.
 
 ## Contributing
 

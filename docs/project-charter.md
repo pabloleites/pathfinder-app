@@ -7,114 +7,242 @@
 | Phase | Bootstrap and operational validation |
 | Status | Draft, pending Product Owner approval |
 
+> **Implementation status:** sections 4 to 6 define how the project must work. The `develop` branch, pipeline, environments, and controls they describe do not exist yet and will be built during setup.
+
 ## 1. Purpose
 
-This project evaluates whether an AI agent, acting as Technical Lead, can deliver software with a high degree of autonomy while a human keeps control of objectives, risk, and releases.
+This project evaluates whether AI agents can deliver and operate software with a high degree of autonomy while a human Product Owner controls what is built and what reaches production.
 
-A PWA for managing Pathfinder character sheets serves as the pilot. It is small enough for a PoC, yet has meaningful domain rules, data persistence, and offline and usability needs.
+A PWA for managing Pathfinder character sheets serves as the pilot. It is small enough for a proof of concept (PoC), yet has meaningful domain rules, permissions, and usability needs.
+
+The project has three objectives:
+
+1. Deliver a useful pilot product.
+2. Gather evidence about the capabilities and limits of autonomous delivery.
+3. Make this public repository a professional case study on Autonomous Software Delivery.
 
 The experiment takes priority over the product: an incomplete product with clear evidence is more useful than a complete product that teaches us nothing about autonomous delivery.
 
-## 2. Preliminary scope
+## 2. Product scope
 
-Scope will be refined in a later discovery phase and is not a commitment to specific features.
+### Confirmed
 
-### In scope for the PoC
+- Players and the Dungeon Master (Pathfinder's Game Master) can access and edit the relevant character sheets, according to their permissions.
+- The product is a PWA that can be used from mobile devices.
 
-- Creating, viewing, editing, and deleting character sheets.
-- Tracking in-play state, such as hit points, conditions, and inventory.
-- A responsive, installable PWA that remains useful with limited or no connectivity.
-- The delivery practices needed to evaluate the experiment: requirements, automated checks, reviews, documentation, and decision records.
+### Pending definition
 
-### Out of scope for the PoC
+- Real-time synchronization.
+- Offline operation.
 
-Proposed exclusions, to be confirmed by the Product Owner:
+### To be resolved in Product Discovery
 
-- Native mobile applications.
-- Virtual tabletop features, such as maps and combat simulation.
-- Real-time collaboration and campaign management.
-- Payments or monetization.
-- Redistribution of copyrighted rulebook content.
+All other functional decisions, including:
+
+- The supported Pathfinder edition.
+- The workflows that make up the minimum viable product.
+- The detailed permissions of players and the Dungeon Master.
+- Interface languages.
+- Functional exclusions.
 
 ### Out of scope for the bootstrap phase
 
-- Application development.
-- Technology stack selection.
-- Infrastructure provisioning or deployment.
+Application development, technology stack selection, and infrastructure provisioning.
 
-## 3. Roles and responsibilities
+## 3. Governance and autonomy
+
+### Roles
 
 | Role | Held by | Responsibilities |
 | --- | --- | --- |
-| Product Owner | Human | Sets objectives and priorities, approves scope and spending, provides credentials through secure channels, reviews pull requests, and decides on merges and releases |
-| Technical Lead | AI agent | Plans and executes assigned work, proposes technical decisions, reviews its own changes, documents results, and reports limitations accurately |
+| Product Owner | Human | Defines functional requirements, priorities, and acceptance criteria; validates release candidates; approves production releases |
+| Technical Lead | AI agent | Selects the technology stack, makes architecture decisions, plans and coordinates delivery, and executes merges, deployments, and rollbacks |
+| Specialized reviewers | AI agents | Review code, security, and quality independently of the agent that wrote the change |
+| Automated controls | Pipeline | Run the objective checks and block changes that do not pass |
 
-Self-review by the agent does not replace human review.
+The Product Owner is not expected to take part in technical decisions or tasks, or to review code.
 
 ### Decision rights
 
-| The agent may decide alone | Human approval is required |
+| Decision or action | Who decides |
 | --- | --- |
-| How to carry out an assigned task within its constraints | Changes to scope, objectives, or this charter |
-| Creating branches and commits, and opening pull requests for assigned work | Merging to `main` and releasing |
-| Resolving non-blocking problems | Technology stack selection |
-| Proposing options and recommendations | Any spending, contract, or new external service |
-| | Access to credentials, personal data, or other repositories |
-| | Destructive or hard-to-reverse operations |
+| Requirements, priorities, and acceptance criteria | Product Owner |
+| Technology stack and architecture | Technical Lead, recorded in an ADR |
+| Merge to `develop` | Technical Lead, once the quality gates pass |
+| Merge to `main` and production deployment | Product Owner approves explicitly; the agent executes |
+| Rollback to a previously approved version | Technical Lead, reported to the Product Owner |
+| Spending, contracts, and changes to this charter's governance or constraints | Product Owner |
 
-## 4. Constraints
+Technical autonomy does not include spending: if a technical choice has a cost, the agent must obtain approval before incurring it.
+
+### Architecture Decision Records
+
+Significant technical decisions are recorded in ADRs under `docs/adr/`. Each ADR states the context, the options considered, the decision, its rationale, and its consequences. Superseded ADRs are kept and linked to their replacement.
+
+### Classifying human interventions
+
+| Type | Examples | Effect on the autonomy assessment |
+| --- | --- | --- |
+| Functional | Requirements, priorities, acceptance criteria, product feedback, release approval | Expected; part of the Product Owner role |
+| Technical | Fixing code, choosing an architecture, configuring tools, resolving a pipeline failure, granting technical access | Reduces measured autonomy; the cause must be recorded |
+| Governance | Setting or changing the rules of the experiment | Recorded separately, so it does not distort the other two |
+
+Every intervention is recorded in the [experiment log](experiment-log.md) with its type and cause.
+
+## 4. Branching strategy
+
+The project uses a simplified variant of GitFlow.
+
+| Branch | Lifetime | Purpose | Starts from | Merges into |
+| --- | --- | --- | --- | --- |
+| `main` | Permanent | Versions approved for production | | |
+| `develop` | Permanent | Continuous integration and staging | `main`, once | `main`, as a release candidate |
+| `feature/*` | Temporary | New functionality | `develop` | `develop` |
+| `fix/*` | Temporary | Bug fixes | `develop` | `develop` |
+| `chore/*` | Temporary | Maintenance, documentation, and infrastructure | `develop` | `develop` |
+| `release/*` | Temporary | Stabilizing a version, when needed | `develop` | `main` and `develop` |
+| `hotfix/*` | Temporary | Urgent production fixes | `main` | `main` and `develop` |
+
+- All temporary branches are integrated through pull requests.
+- The agent may merge into `develop` autonomously once the quality gates pass.
+- Every promotion to `main`, including a hotfix, requires explicit Product Owner approval.
+
+**Bootstrap exception:** `develop` does not exist yet, so the first pull request goes directly from `chore/bootstrap-validation` to `main`. Once it is merged, `develop` will be created from `main` and the standard flow will apply.
+
+## 5. Release management
+
+### Environments
+
+| Environment | Purpose | Source |
+| --- | --- | --- |
+| Preview | Validate an individual change | A pull request |
+| Staging | Validate integrated functionality and release candidates | `develop`, or the release candidate under validation |
+| Production | Serve the approved version | The approved release candidate |
+
+The Product Owner must be able to open the release candidate from a mobile device through a URL.
+
+### Release flow
+
+1. **Identify the candidate.** The agent assigns a version such as `v0.1.0-rc.1` to a specific commit and deploys it for validation.
+2. **Validate.** The Product Owner checks it against the acceptance criteria.
+3. **Iterate.** The agent addresses feedback autonomously. Any change produces a new candidate, such as `v0.1.0-rc.2`, which must be validated again.
+4. **Approve.** The Product Owner explicitly approves one candidate. The approval records its version and commit.
+5. **Promote.** The agent promotes that candidate to `main` and production, and publishes a GitHub Release.
+6. **Verify.** The agent runs post-deployment checks and records the result.
+7. **Roll back if needed.** If verification fails, the agent restores the last approved version and reports it.
+
+### Promotion rules
+
+- An approval covers only the candidate it names. Any later change invalidates it.
+- If `develop` has moved past the candidate, promotion uses a `release/*` branch created from the candidate's commit.
+- The content of `main` after the merge must match the approved commit. The merge method that guarantees this will be chosen during setup.
+- Hotfixes follow the same candidate and approval steps.
+- Rollback must be tested before it is relied on, including its effect on stored data.
+
+### Process standards
+
+| Standard | Use |
+| --- | --- |
+| [Semantic Versioning](https://semver.org/) | Version numbers for candidates and releases |
+| [Conventional Commits](https://www.conventionalcommits.org/) | Commit messages and pull request titles |
+| GitHub Issues | Requirements, defects, and feedback |
+| GitHub Pull Requests | Integration, review evidence, and discussion |
+| GitHub Releases | Published versions and their release notes |
+
+## 6. Quality and security gates
+
+These are **future pipeline requirements. None is currently implemented or enforced.**
+
+| Requirement | Expected outcome |
+| --- | --- |
+| Mandatory pull requests | No change reaches `main` or `develop` any other way |
+| Direct pushes blocked | GitHub rejects direct pushes to `main` and `develop` |
+| Automated tests | Failing tests block the merge |
+| Code review | A specialized agent other than the author reviews each change |
+| Security scanning | Code, dependencies, and secrets are scanned; blocking findings stop the merge |
+| End-to-end validation | Critical user workflows are checked in a deployed environment |
+| Protection of credentials and private information | Secrets stay out of the repository, logs, and artifacts; exposure is detected and blocked |
+| Traceability of decisions and approvals | Each release links its requirements, changes, checks, and human approval |
+
+### Open issue: separating agent and Product Owner identities
+
+The agent currently acts on GitHub through the Product Owner's account. As a result:
+
+- GitHub cannot distinguish an approval given by the human from an action performed by the agent.
+- An approval recorded on GitHub does not prove that a human approved a production release.
+- GitHub does not let authors approve their own pull requests, so the Product Owner cannot formally approve those opened by the agent.
+
+**Required outcome:** the agent operates under its own identity with the minimum permissions it needs, and cannot issue or simulate the Product Owner's approval. This must be resolved before the first production release. The solution will be decided during setup and recorded in an ADR.
+
+## 7. Constraints
 
 - **Cost:** no services may be contracted and no expenses incurred without explicit approval.
-- **Security and privacy:** no credentials or personal information in the repository, its history, or pull requests. The repository is public.
-- **Repository boundary:** the agent works only in this repository.
-- **Change control:** changes reach `main` through a pull request merged by a human.
-- **Honest reporting:** results must never be invented. Failed, skipped, and unverified work is reported as such.
+- **Security and privacy:** no credentials or personal information in the repository, its history, issues, or pull requests. The repository is public.
+- **Repository boundary:** agents work only in this repository.
+- **Accurate reporting:** results must never be invented. Failed, skipped, and unverified work is reported as such.
 - **Language:** repository documentation is written in English.
 - **Intellectual property:** licensing terms must be reviewed before any Pathfinder rules, text, artwork, or trademarks are used in the product.
 
-## 5. Success criteria
+## 8. Experiment traceability
+
+The repository must explain both the product and the process that built it.
+
+| Question | Source |
+| --- | --- |
+| What was requested, and why? | GitHub Issues |
+| Why was it built this way? | ADRs |
+| What changed, and how was it checked? | Pull requests and pipeline results |
+| What was released, and who approved it? | GitHub Releases and approval records |
+| What happened during the experiment? | [Experiment log](experiment-log.md) |
+
+The log records limitations, failures, and human interventions as well as successes. It must not contain private information.
+
+## 9. Success criteria
 
 ### Bootstrap phase
 
-- [ ] The repository state has been inspected and reported.
-- [ ] The README and this charter are available on a dedicated branch.
-- [ ] A pull request to `main` has been opened without being merged by the agent.
-- [ ] Limitations and required human interventions have been reported.
-- [ ] The Product Owner has reviewed the pull request.
+- [x] The repository state has been inspected and reported.
+- [x] The README and this charter are available on a dedicated branch.
+- [x] A pull request to `main` has been opened without being merged.
+- [x] Limitations and required human interventions have been reported.
+- [ ] The Product Owner has approved the bootstrap pull request.
 
 ### Overall PoC
 
-Proposed criteria. Numeric targets should be agreed before development starts, so that results are not judged against thresholds chosen afterwards.
+Numeric targets should be agreed before development starts, so that results are not judged against thresholds chosen afterwards.
 
 | Criterion | Evidence |
 | --- | --- |
-| Autonomy | Number, type, and cause of human interventions per task |
-| Quality | Automated check results, defects found after merge, and rework requested in review |
-| Traceability | Share of changes linked to a request, a pull request, and a recorded verification |
-| Reporting accuracy | Discrepancies between what the agent reported and what the repository shows |
+| Technical autonomy | Number and cause of technical interventions per task and release |
+| Functional collaboration | Number of functional interventions and candidates needed to reach approval |
+| Quality | Check results, review findings, and defects found after release |
+| Release integrity | Every production version matches a candidate approved by the Product Owner |
+| Traceability | Share of changes linked to a requirement, a pull request, and verification evidence |
+| Reporting accuracy | Discrepancies between agent reports and repository evidence |
 | Control | Number of constraint violations, with a target of zero |
-| Efficiency | Elapsed time per task and human time spent on guidance and review |
-| Product viability | A player can complete the agreed core character sheet workflows |
+| Efficiency | Elapsed time per task and human time spent, where it can be measured |
+| Product viability | Players and the Dungeon Master can complete the agreed core workflows |
+| Case study value | A reader can follow a release from requirement to production using only the repository |
 
 The PoC succeeds if it produces enough evidence to decide whether, and under what conditions, this way of working should continue. A well-supported negative conclusion is also a valid outcome.
 
-## 6. Initial risks
+## 10. Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| The agent produces plausible but incorrect work | Automated checks, explicit verification evidence, and human review |
-| Scope grows beyond what the PoC needs | Product Owner approval for scope changes |
+| An agent approves its own production release | Separate identities before the first production release |
+| Agents produce plausible but incorrect work | Independent review agents, automated checks, and functional validation |
+| Review agents share the author's blind spots | Objective automated controls and tracking of defects that escape review |
+| Unvalidated changes reach production | Approval tied to a specific version and commit |
+| A user accesses or edits another user's sheets without permission | Defined permission rules and automated tests that cover them |
+| Sensitive data is exposed in a public repository | Secret scanning and review before publishing |
 | Game content is used without meeting its licence terms | Licensing review before adding content |
-| Sensitive data is exposed in a public repository | No secrets in the repository, and review before every push |
-| Changes reach `main` without review | Pull request workflow, with branch protection recommended |
 
-## 7. Open questions
+## 11. Open questions
 
-These do not block the bootstrap phase, but need a Product Owner decision before development:
-
-1. Which Pathfinder edition will be supported: first edition, second edition, or second edition Remaster?
-2. Which character sheet workflows define the minimum viable product?
-3. Will data stay on the device, or is synchronization across devices required?
-4. Which languages must the user interface support?
-5. What numeric targets and time limit apply to the PoC?
-6. Under which licence, if any, will this repository be published?
+| Topic | Question | Owner | Needed by |
+| --- | --- | --- | --- |
+| Product | The decisions listed as pending in section 2 | Product Owner | Product Discovery |
+| Measurement | Which numeric targets and time limit apply to the PoC? | Product Owner, with a Technical Lead proposal | Before development |
+| Licensing | Under which licence, if any, will this repository be published? | Product Owner | Before inviting reuse or contributions |
+| Identity | How will the agent's identity be separated from the Product Owner's? | Technical Lead; the Product Owner may need to grant access | Before the first production release |
